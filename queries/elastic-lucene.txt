@@ -1,0 +1,9 @@
+winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND (event.code:10 AND ((winlog.event_data.TargetImage:*\\lsass.exe AND winlog.event_data.GrantedAccess:/^0x0*(1010|1410|1438|143a|147a|1f0fff|1f1fff|1f2fff|1f3fff|1fffff|101ffb)$/) AND (NOT ((process.executable.caseless:(C\:\\Windows\\System32\\wininit.exe OR C\:\\Windows\\System32\\csrss.exe OR C\:\\Windows\\System32\\services.exe OR C\:\\Windows\\System32\\svchost.exe OR C\:\\Windows\\System32\\lsm.exe OR C\:\\Windows\\System32\\wbem\\WmiPrvSE.exe)) OR (process.executable.caseless:C\:\\ProgramData\\Microsoft\\Windows\ Defender\\Platform\\* AND process.executable.caseless:*\\MsMpEng.exe)))))
+
+((winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND event.code:1) OR (winlog.channel:Security AND event.code:4688)) AND ((process.command_line:(*Set\-MpPreference* OR *Add\-MpPreference*)) AND (process.command_line:(*DisableRealtimeMonitoring* OR *DisableBehaviorMonitoring* OR *DisableIOAVProtection* OR *ExclusionPath* OR *ExclusionProcess*)))
+
+((winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND event.code:1) OR (winlog.channel:Security AND event.code:4688)) AND ((process.executable.caseless:(*\\powershell.exe OR *\\pwsh.exe)) AND (process.command_line:(*\ \-e\ * OR *\ \-ec\ * OR *\ \-en\ * OR *\ \-enc\ * OR *\ \-enco* OR *\ \/e\ * OR *\ \/ec\ * OR *\ \/enc\ *)))
+
+((winlog.channel:Microsoft\-Windows\-Sysmon\/Operational AND event.code:1) OR (winlog.channel:Security AND event.code:4688)) AND (process.executable.caseless:*\\schtasks.exe AND process.command_line:*\/create* AND (process.command_line:(*\\AppData\\* OR *\\Users\\Public\\* OR *\\Temp\\* OR *\\ProgramData\\*)))
+
+winlog.channel:Security AND event.code:1102

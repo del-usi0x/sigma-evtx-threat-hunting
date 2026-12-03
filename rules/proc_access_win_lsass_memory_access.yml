@@ -1,0 +1,40 @@
+title: Suspicious Process Access To LSASS Memory
+id: 1593ef32-39ed-451b-a4f7-4a15a1bfff64
+status: experimental
+description: |
+  Detects a process opening LSASS with access rights that allow reading its memory, which is how
+  credential dumping tools extract passwords and hashes. The access mask is matched with a regex
+  because Sysmon versions log it both as 0x1010 and zero-padded as 0x00001010. Only specific,
+  known-benign system processes are filtered: filtering the whole System32 folder would hide
+  living-off-the-land dumps such as rundll32 + comsvcs.dll or Task Manager "Create dump file".
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: soc-lab
+date: 2025-11-21
+modified: 2025-11-21
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|re: '^0x0*(1010|1410|1438|143a|147a|1f0fff|1f1fff|1f2fff|1f3fff|1fffff|101ffb)$'
+  filter_system_process:
+    SourceImage:
+      - 'C:\Windows\System32\wininit.exe'
+      - 'C:\Windows\System32\csrss.exe'
+      - 'C:\Windows\System32\services.exe'
+      - 'C:\Windows\System32\svchost.exe'
+      - 'C:\Windows\System32\lsm.exe'
+      - 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+  filter_defender:
+    SourceImage|startswith: 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
+    SourceImage|endswith: '\MsMpEng.exe'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Third-party EDR, backup or monitoring agents (tune by exact path after review)
+  - Administrators deliberately creating an LSASS dump for troubleshooting (should be rare and ticketed)
+level: high

@@ -1,0 +1,32 @@
+title: Microsoft Defender Protection Disabled Via PowerShell
+id: ed245315-7c86-466b-b883-788bc5a63055
+status: experimental
+description: |
+  Detects attempts to switch off Microsoft Defender real-time protection or add broad
+  exclusions through Set-MpPreference or Add-MpPreference.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+author: soc-lab
+date: 2025-11-21
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_cmdlet:
+    CommandLine|contains:
+      - 'Set-MpPreference'
+      - 'Add-MpPreference'
+  selection_action:
+    CommandLine|contains:
+      - 'DisableRealtimeMonitoring'
+      - 'DisableBehaviorMonitoring'
+      - 'DisableIOAVProtection'
+      - 'ExclusionPath'
+      - 'ExclusionProcess'
+  condition: all of selection_*
+falsepositives:
+  - Administrators adding a narrow, documented exclusion
+level: high

@@ -1,0 +1,16 @@
+source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=10 TargetImage="*\\lsass.exe" NOT (SourceImage IN ("C:\\Windows\\System32\\wininit.exe", "C:\\Windows\\System32\\csrss.exe", "C:\\Windows\\System32\\services.exe", "C:\\Windows\\System32\\svchost.exe", "C:\\Windows\\System32\\lsm.exe", "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe") OR (SourceImage="C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\*" SourceImage="*\\MsMpEng.exe"))
+| regex GrantedAccess="^0x0*(1010|1410|1438|143a|147a|1f0fff|1f1fff|1f2fff|1f3fff|1fffff|101ffb)$"
+
+((source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1) OR (source="WinEventLog:Security" EventCode=4688))
+| eval CommandLine=coalesce(CommandLine, Process_Command_Line)
+| search CommandLine IN ("*Set-MpPreference*", "*Add-MpPreference*") CommandLine IN ("*DisableRealtimeMonitoring*", "*DisableBehaviorMonitoring*", "*DisableIOAVProtection*", "*ExclusionPath*", "*ExclusionProcess*")
+
+((source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1) OR (source="WinEventLog:Security" EventCode=4688))
+| eval Image=coalesce(Image, New_Process_Name), CommandLine=coalesce(CommandLine, Process_Command_Line)
+| search Image IN ("*\\powershell.exe", "*\\pwsh.exe") CommandLine IN ("* -e *", "* -ec *", "* -en *", "* -enc *", "* -enco*", "* /e *", "* /ec *", "* /enc *")
+
+((source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1) OR (source="WinEventLog:Security" EventCode=4688))
+| eval Image=coalesce(Image, New_Process_Name), CommandLine=coalesce(CommandLine, Process_Command_Line)
+| search Image="*\\schtasks.exe" CommandLine="*/create*" CommandLine IN ("*\\AppData\\*", "*\\Users\\Public\\*", "*\\Temp\\*", "*\\ProgramData\\*")
+
+source="WinEventLog:Security" EventCode=1102

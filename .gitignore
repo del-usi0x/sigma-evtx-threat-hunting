@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Public attack datasets are downloaded locally, never committed
+datasets/
+
+# Generated hunt output (commit only curated example reports)
+reports/output/

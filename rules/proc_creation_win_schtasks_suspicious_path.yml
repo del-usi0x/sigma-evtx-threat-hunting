@@ -1,0 +1,32 @@
+title: Scheduled Task Created Pointing To A User-Writable Location
+id: c2e2a8ae-a5b0-41f4-ad3a-6814728f8f91
+status: experimental
+description: |
+  Detects schtasks.exe creating a task whose action runs from a folder any user can write to,
+  a frequent persistence technique for malware.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: soc-lab
+date: 2025-11-21
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith: '\schtasks.exe'
+  selection_create:
+    CommandLine|contains: '/create'
+  selection_path:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Users\Public\'
+      - '\Temp\'
+      - '\ProgramData\'
+  condition: all of selection_*
+falsepositives:
+  - Some software updaters that install into AppData (browsers, chat clients)
+level: medium
